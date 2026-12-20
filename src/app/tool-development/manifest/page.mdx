@@ -26,6 +26,10 @@ Every Power Platform ToolBox tool requires a `package.json` file at the root of 
 
 The `package.json` follows the standard [npm package format](https://docs.npmjs.com/cli/v10/configuring-npm/package-json) with additional PPTB-specific fields. Required fields must be present for your tool to load correctly.
 
+<Note type="information">
+  Invocation contracts, agent (MCP) integration, and .NET worker declarations live in a separate, optional `pptb.config.json` file. See [Tool Configuration](/tool-development/pptb-config).
+</Note>
+
 ## Required Fields {{ anchor: true }}
 
 | Field | Type | Description | Sample |
@@ -35,7 +39,7 @@ The `package.json` follows the standard [npm package format](https://docs.npmjs.
 | `displayName` | `string` | Human-readable name shown in the ToolBox UI. Must describe what the tool does — see [Tool Naming](/policies/marketplace#tool-naming) | `"My Awesome Tool"` |
 | `description` | `string` | Short description of what the tool does | `"Manage Dataverse solutions"` |
 | `main` | `string` | Entry-point file relative to the `dist` root | `"index.html"` |
-| `icon` | `string` | Path to SVG icon relative to the `dist` root. Use `fill="currentColor"` to support light/dark themes | `"icons/tool.svg"` |
+| `icon` | `string` | Path to SVG icon relative to the `dist` root. Single-color icons (for example, `fill="currentColor"`) follow the light/dark theme; multi-color icons are shown as authored and must be legible on both — see **Icon colors and Themes** in [Publishing](/tool-development/publishing) | `"icons/tool.svg"` |
 | `license` | `string` | An approved open-source license identifier | `"MIT"` |
 | `contributors` | `array` | One or more objects with a `name` and optional `url` | See below |
 | `configurations` | `object` | PPTB-specific links and metadata | See [Configurations Object](#configurations-object) |
@@ -78,21 +82,50 @@ Declare ToolBox-specific capabilities your tool needs. If you omit connection se
 
 <RequiresVersion>1.2.7</RequiresVersion>
 
+<Note type="information">
+  For new manifests, declare Power Platform access with `features.apis.pp` (for example, `{ "required": true }`). The legacy `enabledForPowerPlatformAPI` manifest field is deprecated and retained only for backward compatibility.
+</Note>
+
 | Field | Type | Values | Description | Sample |
 |-------|------|--------|-------------|--------|
 | `connections` | `integer` \| `object` | Integer `0`–`10`, or `{ "min"?: integer, "max"?: integer }` | Exact connection count, or an inclusive allowed range. Object defaults: `min` is `1`; `max` is the resolved `min`. Both bounds must be integers from `0` to `10`, and `min` cannot exceed `max`. | `{ "min": 1, "max": 3 }` |
 | `multiConnection` | `string` | `"none"` \| `"optional"` \| `"required"` | **Deprecated.** Legacy connection cardinality setting; retained for existing manifests. Do not combine with `connections`. | `"optional"` |
 | `connectionRequirement` | `string` | `"required"` \| `"optional"` | **Deprecated.** Legacy setting for whether any connection is required. Do not combine with `connections`. | `"optional"` |
 | `minAPI` | `string` | SemVer | Minimum ToolBox API version the tool requires | `"1.2.0"` |
-| `enabledForPowerPlatformAPI` | `boolean` | `true` \| `false` | Opt the tool in to the Power Platform API. Set to `true` before using `window.powerplatformAPI` | `true` |
+| `apis` | `object` | `pp`, `arm`, `graph` | Preferred API declarations. Each API can set `required`; Graph also requires read-only `scopes`. Set `minAPI` to `"1.2.9"` when using these APIs. | `{ "arm": { "required": true } }` |
+| `enabledForPowerPlatformAPI` | `boolean` | `true` \| `false` | **Deprecated.** Legacy declaration retained for existing manifests; use `apis.pp`. | `true` |
 
 ```json
 "features": {
   "connections": { "min": 1, "max": 3 },
-  "enabledForPowerPlatformAPI": true,
-  "minAPI": "1.2.7"
+  "minAPI": "1.2.9",
+  "apis": {
+    "pp": { "required": true }
+  }
 }
 ```
+
+### Declaring API requirements
+
+For new tools, use `features.apis`. Its `pp`, `arm`, and `graph` entries can each declare `required`; omitted or `false` means optional. `required: true` adds connection-selection guidance but does not guarantee that the user is authenticated, has consented, or is authorized to access a resource.
+
+```json
+{
+  "features": {
+    "connections": 1,
+    "minAPI": "1.2.9",
+    "apis": {
+      "pp": { "required": true },
+      "arm": { "required": true },
+      "graph": { "required": false, "scopes": ["Reports.Read.All"] }
+    }
+  }
+}
+```
+
+When Graph is declared, `scopes` is required and must list the read permissions the tool uses. Declare only permissions actually needed. The APIs, connection setup, and their runtime behavior are documented in [Azure and Microsoft Graph API](/tool-development/api-reference/azure-api).
+
+The deprecated `enabledForPowerPlatformAPI` field remains supported for existing tools; `true` declares Power Platform as required. For new tools, declare Power Platform, ARM, and Graph access with `features.apis`.
 
 ### Declaring Connection Counts and Ranges
 
@@ -208,8 +241,10 @@ The supported CSP directives are:
   },
   "features": {
     "connections": { "min": 1, "max": 2 },
-    "enabledForPowerPlatformAPI": true,
-    "minAPI": "1.2.7"
+    "minAPI": "1.2.9",
+    "apis": {
+      "pp": { "required": true }
+    }
   },
   "cspExceptions": {
     "connect-src": [

@@ -245,6 +245,7 @@ export const navigation: Array<NavGroup> = [
       { title: 'Introduction', href: '/' },
       { title: 'Quick Start', href: '/quickstart' },
       { title: 'Tool Installation', href: '/tool-installation' },
+      { title: 'Extensions', href: '/extensions' },
       { title: 'Authentication', href: '/authentication' },
       { title: 'AI Assistants', href: '/ai-assistants' },
     ],
@@ -274,6 +275,10 @@ export const navigation: Array<NavGroup> = [
       },
       { title: 'Impersonation', href: '/authentication/impersonation' },
       { title: 'Access to Data', href: '/data-access' },
+      {
+        title: 'Proxy & Network Configuration',
+        href: '/proxy-network',
+      },
     ],
   },
   {
@@ -282,6 +287,7 @@ export const navigation: Array<NavGroup> = [
       { title: 'Overview', href: '/tool-development' },
       { title: 'AI Agent Skills', href: '/tool-development/ai-agent-skills' },
       { title: 'Package Manifest', href: '/tool-development/manifest' },
+      { title: 'Tool Configuration', href: '/tool-development/pptb-config' },
       { title: 'API Reference', href: '/tool-development/api-reference' },
       {
         title: 'ToolBox API',
@@ -296,12 +302,12 @@ export const navigation: Array<NavGroup> = [
         href: '/tool-development/api-reference/powerplatform-api',
       },
       {
-        title: 'Additional Headers',
-        href: '/tool-development/api-reference/additional-headers',
+        title: 'Azure and Microsoft Graph API',
+        href: '/tool-development/api-reference/azure-api',
       },
       {
-        title: 'Entra App Registration Setup',
-        href: '/authentication/entra-app-registration',
+        title: 'Additional Headers',
+        href: '/tool-development/api-reference/additional-headers',
       },
       { title: 'Events API', href: '/tool-development/api-reference/events' },
       {
@@ -349,6 +355,15 @@ export const navigation: Array<NavGroup> = [
       {
         title: 'Tool Maturity Model',
         href: '/tool-development/maturity-model',
+      },
+    ],
+  },
+  {
+    title: 'Extension Development',
+    links: [
+      {
+        title: 'Connection Providers',
+        href: '/extension-development/connection-providers',
       },
     ],
   },
